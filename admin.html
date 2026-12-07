@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin panel | Grand Hotel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+    <header class="header">
+        <a href="index.html" class="logo">GRAND<span>HOTEL</span></a>
+
+        <nav class="navbar">
+            <a href="index.html">Bosh sahifa</a>
+            <a href="rooms.html">Xonalar</a>
+            <a href="booking.html">Bron qilish</a>
+        </nav>
+
+        <span class="admin-label">ADMIN PANEL</span>
+    </header>
+
+    <main class="admin-main">
+        <div class="admin-heading">
+            <div>
+                <p class="eyebrow">BOSHQARUV MARKAZI</p>
+                <h1>Mehmonxona boshqaruvi</h1>
+                <p>Bron so‘rovlari va xona narxlarini shu yerda boshqaring.</p>
+            </div>
+
+            <button type="button" class="btn" id="refreshAdmin">
+                Yangilash ↻
+            </button>
+        </div>
+
+        <section class="admin-stats">
+            <article class="stat-card">
+                <span>Jami so‘rovlar</span>
+                <strong id="statTotal">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Yangi so‘rovlar</span>
+                <strong id="statNew">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Tasdiqlangan</span>
+                <strong id="statConfirmed">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Taxminiy tushum</span>
+                <strong id="statRevenue">$0</strong>
+            </article>
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <div>
+                    <h2>Bron so‘rovlari</h2>
+                    <p>Brauzerda saqlangan mijoz so‘rovlari.</p>
+                </div>
+
+                <input type="search" id="bookingSearch"
+                       placeholder="Ism yoki xona bo‘yicha qidirish...">
+            </div>
+
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Mijoz</th>
+                            <th>Xona</th>
+                            <th>Sanalar</th>
+                            <th>Mehmonlar</th>
+                            <th>Narx</th>
+                            <th>Holat</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bookingTableBody">
+                        <tr>
+                            <td colspan="7">Ma’lumotlar yuklanmoqda...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <div>
+                    <h2>Xona narxlarini boshqarish</h2>
+                    <p>Narxlarni AQSH dollarida kiriting.</p>
+                </div>
+            </div>
+
+            <form id="priceForm" class="price-form">
+                <div class="price-grid">
+                    <label>
+                        Standard Room
+                        <input type="number" min="1" step="1"
+                               id="priceStandard" required>
+                    </label>
+
+                    <label>
+                        Deluxe Room
+                        <input type="number" min="1" step="1"
+                               id="priceDeluxe" required>
+                    </label>
+
+                    <label>
+                        Luxury Suite
+                        <input type="number" min="1" step="1"
+                               id="priceLuxury" required>
+                    </label>
+
+                    <label>
+                        Family Room
+                        <input type="number" min="1" step="1"
+                               id="priceFamily" required>
+                    </label>
+
+                    <label>
+                        Presidential Suite
+                        <input type="number" min="1" step="1"
+                               id="pricePresidential" required>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn">
+                    Narxlarni saqlash
+                </button>
+
+                <p id="priceMessage" class="admin-message"
+                   role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <p class="admin-warning">
+            Eslatma: bu o‘quv loyihasi. Admin panel himoyalanmagan,
+            ma’lumotlar faqat ushbu brauzerda saqlanadi.
+            Haqiqiy mijozlar ma’lumotlari uchun server va xavfsiz
+            administrator autentifikatsiyasi kerak.
+        </p>
+    </main>
+
+    <footer class="footer">
+        <a href="index.html" class="logo">GRAND<span>HOTEL</span></a>
+        <p>Grand Hotel — demo boshqaruv tizimi.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

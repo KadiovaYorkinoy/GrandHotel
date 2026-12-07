@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xonalar | Grand Hotel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <a href="index.html" class="logo">GRAND<span>HOTEL</span></a>
+
+    <nav class="navbar">
+        <a href="index.html" data-i18n="home">Bosh sahifa</a>
+        <a href="rooms.html" data-i18n="rooms">Xonalar</a>
+        <a href="index.html#services" data-i18n="services">Xizmatlar</a>
+        <a href="index.html#about" data-i18n="about">Biz haqimizda</a>
+        <a href="index.html#contact" data-i18n="contact">Aloqa</a>
+    </nav>
+
+    <div class="header-actions">
+        <select id="languageSelect" class="language-select" aria-label="Tilni tanlang">
+            <option value="uz">UZ</option>
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+        </select>
+        <a href="booking.html" class="btn" data-i18n="book">Xona bron qilish</a>
+    </div>
+</header>
+
+<main>
+    <section class="rooms-hero">
+        <p class="eyebrow" data-i18n="roomsEyebrow">GRAND HOTEL XONALARI</p>
+        <h1 data-i18n="roomsTitle">Sizga mos xonani tanlang</h1>
+        <p data-i18n="roomsDescription">Har bir xona — qulaylik, nafislik va xotirjamlik uyg‘unligi.</p>
+    </section>
+
+    <section class="section rooms-section">
+        <div class="rooms-grid">
+
+            <!-- STANDARD ROOM -->
+            <article class="room-card">
+                <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80">
+                <div class="room-content">
+                    <span class="room-type" data-i18n="standardLabel">QULAY VA SHINAM</span>
+                    <h2>Standard Room</h2>
+                    <p data-i18n="standardDescription">Yolg‘iz sayohatchilar yoki juftliklar uchun shinam xona.</p>
+                    <ul>
+                        <li data-i18n="standardBed">🛏️ 1 ta katta karavot</li>
+                        <li data-i18n="standardWifi">📶 Bepul Wi-Fi</li>
+                        <li data-i18n="standardAir">❄️ Konditsioner</li>
+                        <li data-i18n="standardBath">🚿 Shaxsiy hammom</li>
+                    </ul>
+                    <div class="room-bottom">
+                        <p><strong>$65</strong> / <span data-i18n="perNight">kecha</span></p>
+                        <a href="booking.html?room=Standard%20Room" class="btn" data-i18n="book">Bron qilish</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- DELUXE ROOM -->
+            <article class="room-card">
+                <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80" alt="Deluxe xona">
+                <div class="room-content">
+                    <span class="room-type" data-i18n="deluxeLabel">QO‘SHIMCHA QULAYLIK</span>
+                    <h2>Deluxe Room</h2>
+                    <p data-i18n="deluxeDescription">Kengroq maydon va zamonaviy interyerga ega xona.</p>
+                    <ul>
+                        <li data-i18n="deluxeBed">🛏️ Katta karavot</li>
+                        <li data-i18n="deluxeTea">☕ Choy va qahva</li>
+                        <li data-i18n="deluxeTv">📺 Smart televizor</li>
+                        <li data-i18n="deluxeFridge">🧊 Mini muzlatkich</li>
+                    </ul>
+                    <div class="room-bottom">
+                        <p><strong>$95</strong> / <span data-i18n="perNight">kecha</span></p>
+                        <a href="booking.html?room=Deluxe%20Room" class="btn" data-i18n="book">Bron qilish</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- LUXURY SUITE -->
+            <article class="room-card">
+              <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80">
+                
+                 <div class="room-content">
+                    <span class="room-type" data-i18n="luxuryLabel">HASHAMATLI DAM OLISH</span>
+                    <h2>Luxury Suite</h2>
+                    <p data-i18n="luxuryDescription">Maxsus dam olish uchun nafis bezatilgan keng xona.</p>
+                    <ul>
+                        <li data-i18n="luxuryLounge">🛋️ Alohida dam olish zonasi</li>
+                        <li data-i18n="luxuryBath">🛁 Keng hammom</li>
+                        <li data-i18n="luxuryTea">☕ Choy va qahva</li>
+                        <li data-i18n="luxuryPremium">✨ Premium jihozlar</li>
+                    </ul>
+                    <div class="room-bottom">
+                        <p><strong>$160</strong> / <span data-i18n="perNight">kecha</span></p>
+                        <a href="booking.html?room=Luxury%20Suite" class="btn" data-i18n="book">Bron qilish</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- FAMILY ROOM -->
+            <article class="room-card">
+                <img src="https://www.traveldailymedia.com/assets/2022/03/dubai-suite-junior-sea-view-bedroom-scaled.jpg?utm_source=chatgpt.com">
+                <div class="room-content">
+                    <span class="room-type" data-i18n="familyLabel">OILAVIY SAYOHAT</span>
+                    <h2>Family Room</h2>
+                    <p data-i18n="familyDescription">Oila bilan qulay dam olish uchun mo‘ljallangan xona.</p>
+                    <ul>
+                        <li data-i18n="familyBeds">🛏️ Bir nechta yotoq joyi</li>
+                        <li data-i18n="familyLayout">👨‍👩‍👧 Oilaviy joylashuv</li>
+                        <li data-i18n="familyTv">📺 Televizor</li>
+                        <li data-i18n="familyFridge">🧊 Mini muzlatkich</li>
+                    </ul>
+                    <div class="room-bottom">
+                        <p><strong>$130</strong> / <span data-i18n="perNight">kecha</span></p>
+                        <a href="booking.html?room=Family%20Room" class="btn" data-i18n="book">Bron qilish</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- PRESIDENTIAL SUITE -->
+            <article class="room-card">
+                <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80" alt="Presidential Suite xona">
+                <div class="room-content">
+                    <span class="room-type" data-i18n="presidentialLabel">ENG YUQORI DARAJA</span>
+                    <h2>Presidential Suite</h2>
+                    <p data-i18n="presidentialDescription">Keng maydon, nafis interyer va premium qulayliklar.</p>
+                    <ul>
+                        <li data-i18n="presidentialRoom">👑 Keng hashamatli xona</li>
+                        <li data-i18n="presidentialLounge">🛋️ Alohida mehmonxona zonasi</li>
+                        <li data-i18n="presidentialBath">🛁 Premium hammom</li>
+                        <li data-i18n="presidentialService">⭐ Maxsus xona xizmati</li>
+                    </ul>
+                    <div class="room-bottom">
+                        <p><strong>$300</strong> / <span data-i18n="perNight">kecha</span></p>
+                        <a href="booking.html?room=Presidential%20Suite" class="btn" data-i18n="book">Bron qilish</a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+</main>
+
+<footer class="footer" id="contact">
+    <a href="index.html" class="logo">GRAND<span>HOTEL</span></a>
+    <p data-i18n="footerSlogan">Qulaylik, nafislik va samimiy xizmat.</p>
+    <p><span data-i18n="footerPhone">Telefon:</span> +998 90 123 45 67</p>
+    <p data-i18n="footerCopyright">© 2026 Grand Hotel. O‘quv loyihasi.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

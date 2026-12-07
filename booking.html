@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="bookingPageTitle">Xona bron qilish | Grand Hotel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <a href="index.html" class="logo">GRAND<span>HOTEL</span></a>
+
+    <nav class="navbar">
+        <a href="index.html" data-i18n="home">Bosh sahifa</a>
+        <a href="rooms.html" data-i18n="rooms">Xonalar</a>
+        <a href="index.html#services" data-i18n="services">Xizmatlar</a>
+        <a href="index.html#about" data-i18n="about">Biz haqimizda</a>
+    </nav>
+
+    <div class="header-actions">
+        <select id="languageSelect" class="language-select" aria-label="Tilni tanlang">
+            <option value="uz">UZ</option>
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+        </select>
+
+        <a href="rooms.html" class="btn" data-i18n="viewRooms">Xonalarni ko‘rish</a>
+    </div>
+</header>
+
+<main>
+    <section class="rooms-hero">
+        <p class="eyebrow" data-i18n="bookingEyebrow">GRAND HOTEL</p>
+        <h1 data-i18n="bookingHeroTitle">O‘z dam olishingizni rejalashtiring</h1>
+        <p data-i18n="bookingHeroDescription">Ma’lumotlarni kiriting va bron so‘rovingizni yuboring.</p>
+    </section>
+
+    <section class="section booking-section">
+        <div class="booking-layout">
+
+            <div class="booking-intro">
+                <p class="eyebrow" data-i18n="bookingWelcome">SIZNI KUTAMIZ</p>
+                <h2 data-i18n="bookingIntroTitle">Qulaylik sari birinchi qadam</h2>
+                <p data-i18n="bookingIntroDescription">
+                    Sizga mos xonani tanlang, safar sanalarini belgilang
+                    va aloqa ma’lumotlaringizni kiriting.
+                </p>
+
+                <div class="booking-benefit">
+                    <span>✦</span>
+                    <div>
+                        <h3 data-i18n="modernRooms">Zamonaviy xonalar</h3>
+                        <p data-i18n="modernRoomsDescription">Turli ehtiyojlarga mos xona variantlari.</p>
+                    </div>
+                </div>
+
+                <div class="booking-benefit">
+                    <span>✓</span>
+                    <div>
+                        <h3 data-i18n="easyBooking">Qulay bron so‘rovi</h3>
+                        <p data-i18n="easyBookingDescription">Ma’lumotlaringizni bir joyda yuboring.</p>
+                    </div>
+                </div>
+
+                <div class="booking-benefit">
+                    <span>♡</span>
+                    <div>
+                        <h3 data-i18n="guestAttention">Mehmonlar uchun e’tibor</h3>
+                        <p data-i18n="guestAttentionDescription">Har bir mehmon uchun qulay dam olish.</p>
+                    </div>
+                </div>
+            </div>
+
+            <form class="booking-form" id="bookingForm">
+                <h2 data-i18n="bookingFormTitle">Bron ma’lumotlari</h2>
+                <p class="form-subtitle" data-i18n="requiredFields">Barcha yulduzchali maydonlar majburiy.</p>
+
+                <label for="guestName" data-i18n="guestNameLabel">Ism va familiya *</label>
+                <input type="text" id="guestName" name="guestName"
+                       placeholder="Ismingizni kiriting" required>
+
+                <label for="guestEmail" data-i18n="guestEmailLabel">Elektron pochta *</label>
+                <input type="email" id="guestEmail" name="guestEmail"
+                       placeholder="example@email.com" required>
+
+                <label for="guestPhone" data-i18n="guestPhoneLabel">Telefon raqami *</label>
+                <input type="tel" id="guestPhone" name="guestPhone"
+                       placeholder="+998 90 123 45 67" required>
+
+                <label for="roomType" data-i18n="roomTypeLabel">Xona turi *</label>
+                <select id="roomType" name="roomType" required>
+                    <option value="" data-i18n="selectRoom">Xonani tanlang</option>
+                    <option value="Standard Room" data-price="65" data-i18n="roomStandard">Standard Room — $65 / kecha</option>
+                    <option value="Deluxe Room" data-price="95" data-i18n="roomDeluxe">Deluxe Room — $95 / kecha</option>
+                    <option value="Luxury Suite" data-price="160" data-i18n="roomLuxury">Luxury Suite — $160 / kecha</option>
+                    <option value="Family Room" data-price="130" data-i18n="roomFamily">Family Room — $130 / kecha</option>
+                    <option value="Presidential Suite" data-price="300" data-i18n="roomPresidential">Presidential Suite — $300 / kecha</option>
+                </select>
+
+                <div class="form-row">
+                    <div>
+                        <label for="checkIn" data-i18n="checkInLabel">Kelish sanasi *</label>
+                        <input type="date" id="checkIn" name="checkIn" required>
+                    </div>
+
+                    <div>
+                        <label for="checkOut" data-i18n="checkOutLabel">Ketish sanasi *</label>
+                        <input type="date" id="checkOut" name="checkOut" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="adults" data-i18n="adultsLabel">Kattalar soni *</label>
+                        <select id="adults" name="adults" required>
+                            <option value="1" data-i18n="onePerson">1 kishi</option>
+                            <option value="2" selected data-i18n="twoPeople">2 kishi</option>
+                            <option value="3" data-i18n="threePeople">3 kishi</option>
+                            <option value="4" data-i18n="fourPeople">4 kishi</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="children" data-i18n="childrenLabel">Bolalar soni</label>
+                        <select id="children" name="children">
+                            <option value="0" selected data-i18n="noChildren">Bolalar yo‘q</option>
+                            <option value="1" data-i18n="oneChild">1 bola</option>
+                            <option value="2" data-i18n="twoChildren">2 bola</option>
+                            <option value="3" data-i18n="threeChildren">3 bola</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="childrenAges" class="children-ages"></div>
+
+                <label for="specialRequests" data-i18n="specialRequestsLabel">Qo‘shimcha istaklar</label>
+                <textarea id="specialRequests" name="specialRequests"
+                          rows="3" placeholder="Istaklaringiz bo‘lsa, yozing..."></textarea>
+
+                <div class="booking-total">
+                    <span data-i18n="estimatedTotal">Taxminiy umumiy narx</span>
+                    <strong id="totalPrice">$0</strong>
+                    <small id="nightCount" data-i18n="selectRoomAndDates">Xona va sanalarni tanlang.</small>
+                </div>
+
+                <button type="submit" class="btn booking-submit" data-i18n="sendBooking">
+                    Bron so‘rovini yuborish
+                </button>
+
+                <p class="demo-note" data-i18n="demoNote">
+                    Bu o‘quv loyihasi. So‘rov ushbu brauzerda saqlanadi;
+                    haqiqiy mehmonxona bronini tasdiqlamaydi.
+                </p>
+
+                <div id="bookingMessage" class="booking-message"
+                     role="status" aria-live="polite"></div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <a href="index.html" class="logo">GRAND<span>HOTEL</span></a>
+    <p data-i18n="footerSlogan">Qulaylik, nafislik va samimiy xizmat.</p>
+    <p>
+        <span data-i18n="footerPhone">Telefon:</span>
+        +998 90 123 45 67
+    </p>
+    <p data-i18n="footerCopyright">© 2026 Grand Hotel. O‘quv loyihasi.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
