@@ -1,0 +1,17 @@
+# Maxfiy konfiguratsiya (MySQL paroli, setup kaliti) — GitHub'ga YUKLANMAYDI
+config/config.php
+
+# Loglar va vaqtinchalik fayllar
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Muharrir sozlamalari
+.vscode/
+.idea/
+
+# Arxivlar
+*.zip

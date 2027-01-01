@@ -3,6 +3,70 @@
    GRAND HOTEL - JAVASCRIPT
 ========================= */
 
+/* =========================
+   [PHP+MySQL] SERVER BILAN ALOQA (API)
+   Barcha sahifalar shu kichik yordamchi orqali PHP API'ga murojaat qiladi.
+========================= */
+
+const GrandHotelApi = (function () {
+    const base = "api/";
+    let csrfToken = null;
+
+    async function request(path, options) {
+        const response = await fetch(base + path, {
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {})
+            },
+            ...options
+        });
+
+        let data;
+        try {
+            data = await response.json();
+        } catch {
+            data = { success: false, message: "Server bilan aloqa yo‘q. Sayt PHP server orqali ochilganini tekshiring." };
+        }
+
+        if (!response.ok || data.success === false) {
+            const error = new Error(data.message || "Xatolik yuz berdi.");
+            error.status = response.status;
+            error.fields = data.errors || {};
+            throw error;
+        }
+        return data;
+    }
+
+    async function getToken(force) {
+        if (!csrfToken || force) {
+            csrfToken = null;
+            const data = await request("csrf.php", { method: "GET" });
+            csrfToken = data.token;
+        }
+        return csrfToken;
+    }
+
+    return {
+        get(path) {
+            return request(path, { method: "GET" });
+        },
+
+        // Ma'lumot yuborish (CSRF token bilan). Token eskirgan bo'lsa — bir marta qayta urinadi.
+        async send(path, method, body) {
+            try {
+                await getToken(false);
+                return await request(path, { method, body: JSON.stringify(body) });
+            } catch (error) {
+                if (error.status !== 419) throw error;
+                await getToken(true);
+                return request(path, { method, body: JSON.stringify(body) });
+            }
+        }
+    };
+})();
+
 document.addEventListener("DOMContentLoaded", function () {
     // Kerakli elementlarni topamiz
     const bookingForm = document.getElementById("bookingForm");
@@ -248,55 +312,61 @@ function renderChildrenAges() {
                 }
             }
 
+            // [PHP+MySQL] Bron endi localStorage'ga emas, PHP API orqali MySQL'ga yuboriladi.
+            // Narx (total_price) yuborilmaydi — server o'zi hisoblaydi.
+            const selectedOption = roomType.options[roomType.selectedIndex];
+            const roomId = Number(selectedOption?.dataset.roomId);
+
+            if (!roomId) {
+                showMessage("Xonalar ro‘yxati serverdan yuklanmadi. Sahifani yangilab ko‘ring.", "error");
+                return;
+            }
+
             const booking = {
-                id: Date.now(),
-                guestName: document.getElementById("guestName").value.trim(),
-                guestEmail: document.getElementById("guestEmail").value.trim(),
-                guestPhone: document.getElementById("guestPhone").value.trim(),
-                roomType: roomType.value,
-                checkIn: start,
-                checkOut: end,
-                nights: nights,
+                lang: localStorage.getItem("grandHotelLanguage") || "uz",
+                customer_name: document.getElementById("guestName").value.trim(),
+                email: document.getElementById("guestEmail").value.trim(),
+                phone: document.getElementById("guestPhone").value.trim(),
+                room_id: roomId,
+                check_in: start,
+                check_out: end,
                 adults: Number(adults.value),
                 children: Number(children.value),
-                childrenAges: Array.from(ageSelects).map(select => Number(select.value)),
-                specialRequests: document.getElementById("specialRequests").value.trim(),
-                pricePerNight: price,
-                totalPrice: price * nights,
-                status: "Yangi so‘rov",
-                createdAt: new Date().toISOString()
+                children_ages: Array.from(ageSelects).map(select => Number(select.value)),
+                special_requests: document.getElementById("specialRequests").value.trim()
             };
 
-            try {
-                const bookings = JSON.parse(
-                    localStorage.getItem("grandHotelBookings") || "[]"
-                );
+            const submitButton = bookingForm.querySelector("button[type=submit]");
+            if (submitButton) submitButton.disabled = true;
 
-                bookings.push(booking);
+            GrandHotelApi.send("bookings.php", "POST", booking)
+                .then(function (result) {
+                    showMessage(result.message, "success");
 
-                localStorage.setItem(
-                    "grandHotelBookings",
-                    JSON.stringify(bookings)
-                );
-
-                showMessage(
-                    "So‘rovingiz brauzerda saqlandi! Bu demo loyiha bo‘lgani uchun bron hali haqiqiy tasdiqlanmagan.",
-                    "success"
-                );
-
-                bookingForm.reset();
-                childrenAges.innerHTML = "";
-                checkIn.min = getToday();
-                checkOut.min = getToday();
-                updateTotal();
-            } catch (error) {
-               showMessage(
-    translations[localStorage.getItem("grandHotelLanguage") || "uz"].bookingSaveError,
-    "error"
-);
-            }
+                    bookingForm.reset();
+                    childrenAges.innerHTML = "";
+                    checkIn.min = getToday();
+                    checkOut.min = getToday();
+                    updateTotal();
+                })
+                .catch(function (error) {
+                    // Server validatsiya xatolarini tushunarli ko'rinishda chiqaramiz
+                    const details = Object.values(error.fields || {});
+                    const unique = details.filter(text => text !== error.message);
+                    showMessage(
+                        unique.length ? `${error.message} ${unique.join(" ")}` : error.message,
+                        "error"
+                    );
+                })
+                .finally(function () {
+                    if (submitButton) submitButton.disabled = false;
+                });
         });
     }
+
+    // Til almashtirilganda bolalar yoshi ro'yxati ham tarjima qilinishi uchun
+    // (til bloki bu funksiyani chaqiradi; avval u ko'rinmagani uchun xato berardi)
+    window.renderChildrenAges = renderChildrenAges;
 
     // Sahifa ochilganda boshlang'ich qiymatlarni sozlash
     renderChildrenAges();
@@ -305,336 +375,202 @@ function renderChildrenAges() {
 
 /* =========================
    GRAND HOTEL - ADMIN PANEL
+   [PHP+MySQL] Admin panel kodi assets/js/admin.js fayliga ko'chirildi.
+   Admin panel endi himoyalangan admin/index.php sahifasida ishlaydi
+   va ma'lumotlarni localStorage'dan emas, MySQL'dan oladi.
 ========================= */
-
-document.addEventListener("DOMContentLoaded", function () {
-    const tableBody = document.getElementById("bookingTableBody");
-
-    // Bu kod faqat admin.html sahifasida ishlaydi
-    if (!tableBody) return;
-
-    const defaultPrices = {
-        "Standard Room": 65,
-        "Deluxe Room": 95,
-        "Luxury Suite": 160,
-        "Family Room": 130,
-        "Presidential Suite": 300
-    };
-
-    const priceInputs = {
-        "Standard Room": document.getElementById("priceStandard"),
-        "Deluxe Room": document.getElementById("priceDeluxe"),
-        "Luxury Suite": document.getElementById("priceLuxury"),
-        "Family Room": document.getElementById("priceFamily"),
-        "Presidential Suite": document.getElementById("pricePresidential")
-    };
-
-    const priceForm = document.getElementById("priceForm");
-    const priceMessage = document.getElementById("priceMessage");
-    const searchInput = document.getElementById("bookingSearch");
-
-    function readStorage(key, fallback) {
-        try {
-            const value = localStorage.getItem(key);
-            return value ? JSON.parse(value) : fallback;
-        } catch {
-            return fallback;
-        }
-    }
-
-    function getPrices() {
-        return {
-            ...defaultPrices,
-            ...readStorage("grandHotelPrices", {})
-        };
-    }
-
-    function getBookings() {
-        const bookings = readStorage("grandHotelBookings", []);
-        return Array.isArray(bookings) ? bookings : [];
-    }
-
-    function saveBookings(bookings) {
-        localStorage.setItem(
-            "grandHotelBookings",
-            JSON.stringify(bookings)
-        );
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function (char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[char];
-        });
-    }
-
-    function formatMoney(value) {
-        return "$" + Number(value || 0).toLocaleString("en-US");
-    }
-
-    function formatDate(value) {
-        if (!value) return "—";
-
-        const parts = value.split("-");
-        if (parts.length !== 3) return escapeHTML(value);
-
-        return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    }
-
-    function renderStats(bookings) {
-        document.getElementById("statTotal").textContent =
-            bookings.length;
-
-        document.getElementById("statNew").textContent =
-            bookings.filter(b => b.status === "Yangi so‘rov").length;
-
-        document.getElementById("statConfirmed").textContent =
-            bookings.filter(b => b.status === "Tasdiqlangan").length;
-
-        const revenue = bookings
-            .filter(b => b.status === "Tasdiqlangan")
-            .reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
-
-        document.getElementById("statRevenue").textContent =
-            formatMoney(revenue);
-    }
-
-    function renderBookings() {
-        const bookings = getBookings();
-        const query = (searchInput?.value || "").trim().toLowerCase();
-
-        const filtered = bookings.filter(booking => {
-            const name = String(booking.guestName || "").toLowerCase();
-            const room = String(booking.roomType || "").toLowerCase();
-
-            return name.includes(query) || room.includes(query);
-        });
-
-        renderStats(bookings);
-
-        if (filtered.length === 0) {
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="7">
-                        ${bookings.length === 0
-                            ? "Hozircha bron so‘rovlari yo‘q."
-                            : "Qidiruv bo‘yicha natija topilmadi."}
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        tableBody.innerHTML = filtered.map(booking => {
-            const guests =
-                `${Number(booking.adults || 0)} katta` +
-                `, ${Number(booking.children || 0)} bola`;
-
-            const statuses = [
-                "Yangi so‘rov",
-                "Tasdiqlangan",
-                "Rad etilgan"
-            ];
-
-            const statusOptions = statuses.map(status => `
-                <option value="${status}"
-                    ${booking.status === status ? "selected" : ""}>
-                    ${status}
-                </option>
-            `).join("");
-
-            return `
-                <tr>
-                    <td>
-                        <strong>${escapeHTML(booking.guestName)}</strong><br>
-                        ${escapeHTML(booking.guestPhone)}<br>
-                        ${escapeHTML(booking.guestEmail)}
-                    </td>
-
-                    <td>${escapeHTML(booking.roomType)}</td>
-
-                    <td>
-                        ${formatDate(booking.checkIn)}<br>
-                        ${formatDate(booking.checkOut)}<br>
-                        ${Number(booking.nights || 0)} kecha
-                    </td>
-
-                    <td>${guests}</td>
-
-                    <td>
-                        <strong>${formatMoney(booking.totalPrice)}</strong>
-                    </td>
-
-                    <td>
-                        <select class="booking-status"
-                            data-id="${escapeHTML(booking.id)}"
-                            aria-label="Bron holati">
-                            ${statusOptions}
-                        </select>
-                    </td>
-
-                    <td>
-                        <button type="button"
-                            class="admin-action delete-booking"
-                            data-id="${escapeHTML(booking.id)}">
-                            O‘chirish
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    // Saqlangan xona narxlarini forma ichida ko‘rsatish
-    function loadPrices() {
-        const prices = getPrices();
-
-        Object.entries(priceInputs).forEach(([room, input]) => {
-            if (input) input.value = prices[room];
-        });
-    }
-
-    // Yangi narxlarni saqlash
-    priceForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const prices = {};
-
-        for (const [room, input] of Object.entries(priceInputs)) {
-            const value = Number(input.value);
-
-            if (!Number.isFinite(value) || value < 1) {
-                priceMessage.textContent =
-                    "Har bir xona narxi kamida 1 dollar bo‘lishi kerak.";
-                return;
-            }
-
-            prices[room] = value;
-        }
-
-        try {
-            localStorage.setItem(
-                "grandHotelPrices",
-                JSON.stringify(prices)
-            );
-
-            priceMessage.textContent =
-                "Xona narxlari muvaffaqiyatli saqlandi.";
-
-            priceMessage.style.color = "#17663b";
-        } catch {
-            priceMessage.textContent =
-                "Narxlarni saqlab bo‘lmadi. Brauzer xotirasini tekshiring.";
-
-            priceMessage.style.color = "#b42318";
-        }
-    });
-
-    // Bron holatini o‘zgartirish yoki so‘rovni o‘chirish
-    tableBody.addEventListener("change", function (event) {
-        if (!event.target.matches(".booking-status")) return;
-
-        const id = event.target.dataset.id;
-        const bookings = getBookings();
-
-        const booking = bookings.find(b => String(b.id) === id);
-        if (!booking) return;
-
-        booking.status = event.target.value;
-
-        try {
-            saveBookings(bookings);
-            renderBookings();
-        } catch {
-            alert("Bron holatini saqlab bo‘lmadi.");
-        }
-    });
-
-    tableBody.addEventListener("click", function (event) {
-        const button = event.target.closest(".delete-booking");
-        if (!button) return;
-
-        const id = button.dataset.id;
-
-        if (!confirm("Ushbu bron so‘rovini o‘chirmoqchimisiz?")) {
-            return;
-        }
-
-        const bookings = getBookings();
-        const updated = bookings.filter(
-            booking => String(booking.id) !== id
-        );
-
-        try {
-            saveBookings(updated);
-            renderBookings();
-        } catch {
-            alert("So‘rovni o‘chirib bo‘lmadi.");
-        }
-    });
-
-    // Qidiruv
-    if (searchInput) {
-        searchInput.addEventListener("input", renderBookings);
-    }
-
-    // Jadvalni yangilash
-    document.getElementById("refreshAdmin")
-        ?.addEventListener("click", function () {
-            loadPrices();
-            renderBookings();
-        });
-
-    loadPrices();
-    renderBookings();
-});
 
 
 /* =========================
-   ADMIN NARXLARINI BRON
+   XONA NARXLARINI BRON
    SAHIFASIGA UZATISH
+   [PHP+MySQL] Narxlar endi localStorage'dan emas, MySQL'dan
+   (api/rooms.php) olinadi. Admin qo'shgan yangi xonalar ham
+   ro'yxatga qo'shiladi, nofaol xonalar esa olib tashlanadi.
 ========================= */
 
 document.addEventListener("DOMContentLoaded", function () {
     const roomSelect = document.getElementById("roomType");
     if (!roomSelect) return;
 
-    const defaultPrices = {
-        "Standard Room": 65,
-        "Deluxe Room": 95,
-        "Luxury Suite": 160,
-        "Family Room": 130,
-        "Presidential Suite": 300
-    };
+    const perNight = { uz: "kecha", ru: "ночь", en: "night" };
 
-    try {
-        const savedPrices = JSON.parse(
-            localStorage.getItem("grandHotelPrices") || "{}"
-        );
+    function currentLanguage() {
+        return localStorage.getItem("grandHotelLanguage") || "uz";
+    }
+
+    // Variant matni: "Standard Room — $65 / kecha" (tanlangan tilda)
+    function updateOptionLabels() {
+        const word = perNight[currentLanguage()] || perNight.uz;
 
         Array.from(roomSelect.options).forEach(option => {
-            if (Object.hasOwn(defaultPrices, option.value)) {
-                const price = Number(
-                    savedPrices[option.value] ?? defaultPrices[option.value]
-                );
+            if (!option.dataset.roomId) return;
+            option.textContent =
+                `${option.value} — $${Number(option.dataset.price)} / ${word}`;
+        });
+    }
 
-                if (Number.isFinite(price) && price > 0) {
-                    option.dataset.price = price;
-                    option.textContent =
-                        `${option.value} — $${price} / kecha`;
+    GrandHotelApi.get("rooms.php")
+        .then(function (result) {
+            const rooms = Array.isArray(result.data) ? result.data : [];
+            const urlRoom = new URLSearchParams(window.location.search).get("room");
+            const previous = roomSelect.value || urlRoom || "";
+            const placeholder = roomSelect.options[0];
+
+            // Bazada yo'q yoki nofaol xonalarni ro'yxatdan olib tashlaymiz
+            Array.from(roomSelect.options).forEach(option => {
+                if (option !== placeholder && !rooms.some(r => r.room_name === option.value)) {
+                    option.remove();
                 }
+            });
+
+            rooms.forEach(function (room) {
+                let option = Array.from(roomSelect.options)
+                    .find(o => o.value === room.room_name);
+
+                if (!option) {
+                    option = document.createElement("option");
+                    option.value = room.room_name;
+                    roomSelect.appendChild(option);
+                }
+
+                option.dataset.roomId = room.id;
+                option.dataset.price = room.price;
+                option.dataset.capacity = room.capacity;
+                // Narx bazadan kelgani uchun statik tarjima matni ishlatilmaydi
+                option.removeAttribute("data-i18n");
+            });
+
+            if (Array.from(roomSelect.options).some(o => o.value === previous)) {
+                roomSelect.value = previous;
             }
+
+            updateOptionLabels();
+            roomSelect.dispatchEvent(new Event("change"));
+        })
+        .catch(function (error) {
+            console.error("Xona narxlarini yuklashda xato:", error);
         });
 
-        roomSelect.dispatchEvent(new Event("change"));
-    } catch (error) {
-        console.error("Xona narxlarini yuklashda xato:", error);
+    document.getElementById("languageSelect")
+        ?.addEventListener("change", function () {
+            // til bloki localStorage'ni yangilagandan keyin ishlashi uchun
+            setTimeout(updateOptionLabels, 0);
+        });
+});
+
+
+/* =========================
+   XONALAR SAHIFASI (rooms.html)
+   [PHP+MySQL] Narxlar MySQL'dan olinadi. Mavjud kartochkalar
+   dizayni o'zgarmaydi; admin qo'shgan yangi xonalar shu
+   dizayndagi kartochka sifatida qo'shiladi, nofaol xonalar yashiriladi.
+========================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+    const grid = document.querySelector(".rooms-grid");
+    if (!grid) return;
+
+    const texts = {
+        uz: { perNight: "kecha", book: "Xona bron qilish", guests: "mehmon" },
+        ru: { perNight: "ночь", book: "Забронировать номер", guests: "гостей" },
+        en: { perNight: "night", book: "Book a Room", guests: "guests" }
+    };
+
+    function t() {
+        return texts[localStorage.getItem("grandHotelLanguage") || "uz"] || texts.uz;
     }
+
+    function createCard(room) {
+        const card = document.createElement("article");
+        card.className = "room-card";
+
+        const img = document.createElement("img");
+        img.src = room.image || "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80";
+        img.alt = room.room_name;
+
+        const content = document.createElement("div");
+        content.className = "room-content";
+
+        const type = document.createElement("span");
+        type.className = "room-type";
+        type.textContent = "GRAND HOTEL";
+
+        const title = document.createElement("h2");
+        title.textContent = room.room_name; // textContent — XSS himoyasi
+
+        const description = document.createElement("p");
+        description.textContent = room.description || "";
+
+        const list = document.createElement("ul");
+        const capacity = document.createElement("li");
+        capacity.className = "room-capacity";
+        capacity.dataset.capacity = room.capacity;
+        capacity.textContent = `👥 ${room.capacity} ${t().guests}`;
+        list.appendChild(capacity);
+
+        const bottom = document.createElement("div");
+        bottom.className = "room-bottom";
+
+        const price = document.createElement("p");
+        const strong = document.createElement("strong");
+        const night = document.createElement("span");
+        night.dataset.i18n = "perNight";
+        night.textContent = t().perNight;
+        price.append(strong, " / ", night);
+
+        const link = document.createElement("a");
+        link.className = "btn";
+        link.dataset.i18n = "book";
+        link.href = "booking.html?room=" + encodeURIComponent(room.room_name);
+        link.textContent = t().book;
+
+        bottom.append(price, link);
+        content.append(type, title, description, list, bottom);
+        card.append(img, content);
+        grid.appendChild(card);
+        return card;
+    }
+
+    GrandHotelApi.get("rooms.php")
+        .then(function (result) {
+            const rooms = Array.isArray(result.data) ? result.data : [];
+            const cards = Array.from(grid.querySelectorAll(".room-card"));
+
+            // Mavjud kartochkalar: narxni yangilash, nofaol/o'chirilganini yashirish
+            cards.forEach(function (card) {
+                const name = card.querySelector("h2")?.textContent.trim();
+                const room = rooms.find(r => r.room_name === name);
+                card.style.display = room ? "" : "none";
+                if (room) {
+                    card.querySelector(".room-bottom strong").textContent = `$${Number(room.price)}`;
+                }
+            });
+
+            // Admin qo'shgan yangi xonalar
+            rooms.forEach(function (room) {
+                const exists = cards.some(
+                    card => card.querySelector("h2")?.textContent.trim() === room.room_name
+                );
+                if (!exists) {
+                    const card = createCard(room);
+                    card.querySelector(".room-bottom strong").textContent = `$${Number(room.price)}`;
+                }
+            });
+        })
+        .catch(function (error) {
+            console.error("Xonalarni yuklashda xato:", error);
+        });
+
+    // Til almashtirilganda yangi kartochkalardagi "mehmon" so'zini ham tarjima qilamiz
+    document.getElementById("languageSelect")
+        ?.addEventListener("change", function () {
+            setTimeout(function () {
+                grid.querySelectorAll(".room-capacity").forEach(function (item) {
+                    item.textContent = `👥 ${item.dataset.capacity} ${t().guests}`;
+                });
+            }, 0);
+        });
 });
 
 /* GRAND HOTEL — TIL TANLASH TIZIMI */
@@ -757,7 +693,7 @@ specialRequestsLabel: "Qo‘shimcha istaklar",
 estimatedTotal: "Taxminiy umumiy narx",
 selectRoomAndDates: "Xona va sanalarni tanlang.",
 sendBooking: "Bron so‘rovini yuborish",
-demoNote: "Bu o‘quv loyihasi. So‘rov ushbu brauzerda saqlanadi; haqiqiy mehmonxona bronini tasdiqlamaydi.",
+demoNote: "Bu o‘quv loyihasi. So‘rov serverga yuboriladi va MySQL bazasida saqlanadi; bron administrator tasdiqlagach haqiqiy hisoblanadi.",
 
 deluxeLabel: "QO‘SHIMCHA QULAYLIK",
 deluxeDescription: "Kengroq maydon va zamonaviy interyerga ega xona.",
@@ -908,7 +844,7 @@ specialRequestsLabel: "Дополнительные пожелания",
 estimatedTotal: "Примерная общая стоимость",
 selectRoomAndDates: "Выберите номер и даты.",
 sendBooking: "Отправить заявку",
-demoNote: "Это учебный проект. Заявка сохраняется в этом браузере и не подтверждает реальное бронирование отеля.",
+demoNote: "Это учебный проект. Заявка отправляется на сервер и сохраняется в базе MySQL; бронь действительна после подтверждения администратором.",
 
 deluxeLabel: "ДОПОЛНИТЕЛЬНЫЙ КОМФОРТ",
 deluxeDescription: "Номер с просторной площадью и современным интерьером.",
@@ -1053,7 +989,7 @@ specialRequestsLabel: "Special Requests",
 estimatedTotal: "Estimated Total Price",
 selectRoomAndDates: "Select a room and dates.",
 sendBooking: "Send Booking Request",
-demoNote: "This is an educational project. The request is saved in this browser and does not confirm a real hotel booking.",
+demoNote: "This is an educational project. The request is sent to the server and stored in a MySQL database; the booking is valid once an administrator confirms it.",
 
 
 deluxeLabel: "EXTRA COMFORT",
